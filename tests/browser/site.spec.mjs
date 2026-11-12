@@ -164,6 +164,24 @@ test('math overlines and underlines stretch with their content and preserve nest
   }
 });
 
+test('completed tensor hats are centered in inline, display and script math', async ({ page }) => {
+  await page.goto(noteRoute(specimen));
+  await page.evaluate(() => document.fonts.ready);
+  const region = page.locator('#math-completed-tensor');
+  const accents = region.locator('mover[accent="true"]');
+  await expect(accents).toHaveCount(4);
+  for (const accent of await accents.all()) {
+    await expect(accent.locator(':scope > mo')).toHaveAttribute('stretchy', 'true');
+    const offset = await accent.evaluate(node => {
+      const base = node.firstElementChild.getBoundingClientRect();
+      const hat = node.lastElementChild.getBoundingClientRect();
+      return Math.abs((base.left + base.right - hat.left - hat.right) / 2);
+    });
+    expect(offset).toBeLessThan(1);
+  }
+  await region.screenshot({ path: '/tmp/ain-soph-completed-tensor.png' });
+});
+
 test('tilde accents stretch over compound bases in inline, display, nested and subscript math', async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });

@@ -139,6 +139,14 @@ $ R = {x in K | v(x) >= 0}, quad
   文本 #underline[下划线] 和 #overline[上划线].
 ]
 
+== 完备张量积 <math-completed-tensor-heading>
+
+#html.elem("div", attrs: (id: "math-completed-tensor"))[
+  行内 $A ctens_B C$.
+  $ A ctens_B C $
+  $ X_(A ctens_B C) + X^(A ctens C) $
+]
+
 == 波浪线 <math-tildes-heading>
 
 #html.elem("div", attrs: (id: "math-tildes"))[

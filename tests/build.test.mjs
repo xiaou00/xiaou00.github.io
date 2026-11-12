@@ -112,6 +112,13 @@ test('real Typst source builds a linked static site with native MathML and refer
     assert.ok(lines.querySelector('msub .math-underline'));
     assert.equal(lines.querySelector('.math-underline').textContent, 'Hom');
     assert.equal(lines.querySelector('svg, img, math math'), null, 'decorations remain part of the original MathML equation');
+    const tensors = [...document.querySelectorAll('#math-completed-tensor mover')];
+    assert.equal(tensors.length, 4);
+    for (const tensor of tensors) {
+      assert.equal(tensor.firstElementChild.localName, 'mi', 'binary spacing stays outside the accented glyph');
+      assert.equal(tensor.firstElementChild.textContent, '⊗');
+      assert.equal(tensor.lastElementChild.getAttribute('stretchy'), 'true');
+    }
     assert.ok(document.querySelector('.env-theorem figcaption').textContent.includes('Theorem'));
     assert.ok(document.querySelector('.env-remark figcaption').textContent.includes('Remark'));
     const diagrams = [...document.querySelectorAll('.note-diagram .diagram-scroll > svg')];

@@ -1,6 +1,9 @@
 #let colim = $limits(op("colim"))$
 #let ord = $op("ord")$
 #let Spec = $op("Spec")$
+#let Spm = $op("Spm")$
+#let Spa = $op("Spa")$
+#let Spf = $op("Spf")$
 #let Specm = $op("Specm")$
 #let Frac = $op("Frac")$
 #let Coeq = $op("coeq")$
@@ -11,6 +14,8 @@
 #let Deck = "Deck"
 #let tr = $op("tr")$
 #let det = $op("det")$
+#let nil = $op("nil")$
+#let rad = $op("rad")$
 #let Div = $op("Div")$
 #let rk = "rk"
 #let pfin = $pi"fin"$
@@ -40,6 +45,9 @@
 #let cap = $inter$
 #let tens = $times.o$
 #let dtens = $times.o^bold("L")$
+// Keep binary spacing outside the accent so browsers center it over the glyph.
+// Request a wide accent variant in Typst's SVG and PDF output as well.
+#let ctens = $class("binary", hat(class("normal", times.o), size: #150%))$
 #let RHom = $bold("R")"Hom"$
 #let dtimes = $times^bold("R")$
 #let semidirect = $\u{22ca}$
@@ -210,6 +218,7 @@
 #let FF3 = $sans("3FF")$
 #let FF6 = $sans("6FF")$
 #let Ell = $sans("Ell")$
+#let Afd = $sans("Afd")$
 
 #let ideal = $op(lt.closed)$
 #let ad = $"ad"$
@@ -218,6 +227,7 @@
   l:$bracket.l.stroked$,
   r:$bracket.r.stroked$
 )
+#let chev(cont) = $chevron.l cont chevron.r$
 
 #let simp(str) = $sans("s")str$
 #let cat(name) = $bold(sans(name))$

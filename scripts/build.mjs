@@ -95,9 +95,13 @@ export function prepareDocument(source, { filename } = {}) {
       operator.setAttribute('largeop', 'false');
     }
   }
-  // Combining tilde is not a horizontal operator in browser dictionaries.
-  // Use its spacing equivalent so MathML can select a wide accent glyph.
   for (const accent of document.querySelectorAll('math mover[accent="true"] > mo:last-child')) {
+    // Firefox does not stretch Typst's combining circumflex by default.
+    if (accent.textContent === '\u0302' && !accent.hasAttribute('stretchy')) {
+      accent.setAttribute('stretchy', 'true');
+    }
+    // Combining tilde is not a horizontal operator in browser dictionaries.
+    // Use its spacing equivalent so MathML can select a wide accent glyph.
     if (accent.textContent === '\u0303' && !accent.hasAttribute('stretchy')) {
       accent.textContent = '\u02dc';
       accent.setAttribute('form', 'postfix');
