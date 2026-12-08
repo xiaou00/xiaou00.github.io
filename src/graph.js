@@ -33,11 +33,11 @@
     return { a, b, element: create('line', { class: 'graph-edge' }, edgeLayer) };
   });
   for (const node of nodes) {
-    const kind = node.collection === 'pedia' ? 'Encyclopedia' : 'Note';
+    const kind = node.collection === 'pedia' ? '百科词条' : '笔记';
     const title = node.titleText ?? node.title;
     node.element = create('a', { href: node.url, class: `graph-node graph-node-${node.collection}`,
-      'data-node': node.index, 'aria-label': `${title} — ${kind}`, tabindex: '0' }, nodeLayer);
-    create('title', {}, node.element).textContent = `${title}\n${kind} · ${node.path}\n${node.neighbors.size} connections`;
+      'data-node': node.index, 'aria-label': `${title} - ${kind}`, tabindex: '0' }, nodeLayer);
+    create('title', {}, node.element).textContent = `${title}\n${kind} / ${node.path}\n${node.neighbors.size} 条关联`;
     // A generous invisible hit area makes small nodes usable on touch screens.
     create('circle', { class: 'graph-hit', r: 18 }, node.element);
     const radius = 4 + Math.min(5, Math.sqrt(node.neighbors.size));
@@ -275,7 +275,7 @@
     }
     document.querySelector('[data-graph-no-results]').hidden = !searching || matches.size > 0;
     directory.open = searching;
-    status.textContent = searching ? `${matches.size} matching pages` : `${nodes.length} pages`;
+    status.textContent = searching ? `找到 ${matches.size} 个页面` : `共 ${nodes.length} 个页面`;
     if (matches.size === 1) {
       const node = nodes[[...matches][0]];
       camera.k = Math.max(1, camera.k);

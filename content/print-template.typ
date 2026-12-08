@@ -73,21 +73,21 @@
   ],
 )
 
-#let definition = statement.with("slate-definition", [Definition])
-#let theorem = statement.with("slate-theorem", [Theorem])
-#let corollary = statement.with("slate-theorem", [Corollary])
-#let lemma = statement.with("slate-theorem", [Lemma])
-#let proposition = statement.with("slate-theorem", [Proposition])
-#let remark = statement.with("slate-remark", [Remark], ruled: false)
-#let claim = statement.with("slate-claim", [Claim])
-#let question = statement.with("slate-question", [Question])
-#let answer = statement.with("slate-answer", [Answer])
-#let exercise = statement.with("slate-exercise", [Exercise])
-#let construction = statement.with("slate-construction", [Construction], ruled: false)
-#let example = statement.with("slate-example", [Example], ruled: false)
+#let definition = statement.with("slate-definition", [定义])
+#let theorem = statement.with("slate-theorem", [定理])
+#let corollary = statement.with("slate-theorem", [推论])
+#let lemma = statement.with("slate-theorem", [引理])
+#let proposition = statement.with("slate-theorem", [命题])
+#let remark = statement.with("slate-remark", [注], ruled: false)
+#let claim = statement.with("slate-claim", [断言])
+#let question = statement.with("slate-question", [问题])
+#let answer = statement.with("slate-answer", [回答])
+#let exercise = statement.with("slate-exercise", [练习])
+#let construction = statement.with("slate-construction", [构造], ruled: false)
+#let example = statement.with("slate-example", [例], ruled: false)
 
 // An optional, unnumbered companion to the requested environments.
-#let proof(body, title: [Proof]) = block(above: 0.7em, below: 1.05em, breakable: true)[
+#let proof(body, title: [证明]) = block(above: 0.7em, below: 1.05em, breakable: true)[
   #set par(first-line-indent: 0pt)
   #text(style: "italic", fill: slate.muted, title). #body
   #h(1fr) #box[$square$]
@@ -135,7 +135,7 @@
 ) = {
   let running-title = if short-title == auto { title } else { short-title }
   set document(title: title, author: author)
-  set text(font: fonts.body, size: font-size, fill: slate.ink, lang: "en")
+  set text(font: (fonts.body, "Source Han Serif"), size: font-size, fill: slate.ink, lang: "zh")
   set par(justify: true, leading: 0.65em, spacing: 0.7em, first-line-indent: 0pt)
   // Allow content to flow across pages, including wrappers around long content.
   set block(breakable: true)
@@ -152,14 +152,14 @@
     footer: folio(),
     numbering: "1",
   )
-  set heading(numbering: "1.1", supplement: [Section])
-  show heading.where(level: 1): set heading(supplement: [Chapter])
+  set heading(numbering: "1.1", supplement: [节])
+  show heading.where(level: 1): set heading(supplement: [章])
   show math.equation: set text(font: fonts.math)
   set math.frac(style: "horizontal")
   set math.lr(size: 1em)
   set math.equation(
     numbering: none,
-    supplement: [Equation],
+    supplement: [方程],
   )
   // Style the original labeled equations so counters and references stay native.
   // Unlabeled display equations neither show nor consume a number.
@@ -195,7 +195,7 @@
     block(above: 8mm, below: 10mm)[
       #if it.numbering != none {
         text(font: fonts.sans, size: 8pt, tracking: 1.5pt, fill: slate.muted)[
-          CHAPTER #context numbering("01", counter(heading).get().first())
+          第 #context numbering("01", counter(heading).get().first()) 章
         ]
         v(4mm)
       }
@@ -252,7 +252,7 @@
     page(header: none, footer: folio(pattern: "i"), numbering: "i")[
       #counter(page).update(1)
       #v(8mm)
-      #text(size: 29pt)[Contents]
+      #text(size: 29pt)[目录]
       #v(5mm)
       #line(length: 100%, stroke: 0.5pt + slate.rule)
       #v(11mm)
@@ -277,10 +277,10 @@
 #let proofsketch = proof.with(title: [Proof sketch])
 #let frac = math.frac.with(style: "vertical")
 #let lr = math.lr.with(size: 100%)
-#let fold(body, title: "Show details") = block(above: 1.15em, below: 1.05em)[
+#let fold(body, title: "展开详情") = block(above: 1.15em, below: 1.05em)[
   #text(font: fonts.sans, size: 0.83em, weight: "semibold", fill: slate.muted, title)
   #parbreak()
   #body
 ]
-#let web-diagram(body, caption: none) = figure(body, kind: "diagram", supplement: [Figure], caption: caption)
+#let web-diagram(body, caption: none) = figure(body, kind: "diagram", supplement: [图], caption: caption)
 #let diagram-row(body) = block(width: 100%, above: 1.15em, below: 1.05em, body)

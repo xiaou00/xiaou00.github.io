@@ -25,7 +25,7 @@ if (directory) {
     const empty = directory.querySelector('.empty-state');
     if (empty) empty.hidden = count !== 0;
     document.querySelector('[data-file-count]').textContent = terms.length ? `${count} / ${files.length} ${countUnit(files.length)}` : `${files.length} ${countUnit(files.length)}`;
-    document.querySelector('#search-status').textContent = `${count} ${countUnit(count)} found`;
+    document.querySelector('#search-status').textContent = `找到 ${count} ${countUnit(count)}`;
   };
   search.addEventListener('input', update);
   document.querySelector('#clear-search')?.addEventListener('click', () => { search.value = ''; update(); search.focus(); });

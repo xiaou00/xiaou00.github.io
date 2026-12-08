@@ -11,6 +11,11 @@ sans.woff2, sans-semibold.woff2: Noto Sans (regular and semibold)
 Copyright The Noto Project Authors. See LICENSE-Noto.txt.
 https://github.com/notofonts/latin-greek-cyrillic
 
+han-sans-regular.woff2, han-sans-bold.woff2: Source Han Sans CN
+Copyright 2014-2022 Adobe. Licensed under the SIL Open Font License 1.1.
+See LICENSE-Source-Han-Sans.txt.
+https://github.com/adobe-fonts/source-han-sans
+
 mono.woff2: Liberation Mono (regular)
 Copyright 2010 Google Corporation; Copyright 2012 Red Hat, Inc.
 See LICENSE-Liberation.txt.

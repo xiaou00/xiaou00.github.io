@@ -1,4 +1,4 @@
-#let colim = $limits(op("colim"))$
+#let colim = $op("colim", limits:#true)$
 #let ord = $op("ord")$
 #let Spec = $op("Spec")$
 #let Spm = $op("Spm")$

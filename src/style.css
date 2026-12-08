@@ -6,6 +6,8 @@
 @font-face{font-family:'Libertinus Serif';src:url('./fonts/serif-bold-italic.woff2') format('woff2');font-weight:700;font-style:italic;font-display:swap}
 @font-face{font-family:'Noto Sans';src:url('./fonts/sans.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Noto Sans';src:url('./fonts/sans-semibold.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Source Han Sans';src:url('./fonts/han-sans-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Source Han Sans';src:url('./fonts/han-sans-bold.woff2') format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'Liberation Mono';src:url('./fonts/mono.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Libertinus Math';src:url('./fonts/math.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Source Han Serif';src:url('./fonts/serif-cn.woff2') format('woff2');font-weight:400;font-display:swap}
@@ -13,7 +15,9 @@
 :root{
   --paper:#fff;--ink:#29323b;--muted:#687785;--rule:#ccd5dd;--wash:#f3f5f7;
   --serif:'Libertinus Serif','Source Han Serif',serif;
-  --sans:'Noto Sans',sans-serif;--mono:'Liberation Mono',monospace;
+  --sans:'Noto Sans','Source Han Sans',sans-serif;
+  --wordmark:'Libertinus Serif','Source Han Sans',serif;
+  --mono:'Liberation Mono',monospace;
   --body-size:17px;--title-size:34px;--h2-size:24px;--h3-size:20px;--h4-size:18px;
   --ui-size:13px;--meta-size:12px;--header-height:72px;
 }
@@ -36,7 +40,7 @@ h1,h2,h3,p{margin:0}
 .content-width,.header-inner,.site-footer{width:min(1000px,calc(100% - 96px));margin-inline:auto}
 .site-header{height:var(--header-height);border-bottom:.5pt solid var(--rule)}
 .header-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
-.wordmark{font-size:21px;white-space:nowrap}
+.wordmark{font-family:var(--wordmark);font-size:21px;white-space:nowrap}
 .site-header nav{display:flex;gap:30px;align-items:center;font:var(--ui-size)/1.5 var(--sans)}
 .site-header nav a{color:var(--muted);padding:9px 0;white-space:nowrap;border-bottom:1px solid transparent}
 .site-header nav a:hover,.site-header nav a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
@@ -163,7 +167,7 @@ math{font-family:'Libertinus Math','Notebook Yoneda','Source Han Serif',math;fon
 .env-body p{text-align:left}
 .env-body>:last-child{margin-bottom:0}
 .typst-content .proof{margin:.7em 0 1.05em;scroll-margin-top:20px}
-.proof-label{font-style:italic;color:var(--muted);margin-right:.25em}
+.proof-label{font:600 1em/1.65 var(--sans);color:var(--muted);margin-right:.25em}
 .qed{float:right;margin-left:1em}
 .proof::after{content:'';display:block;clear:both}
 .typst-content :is(ul,ol){padding-left:1.55em;margin:.7em 0}

@@ -130,7 +130,7 @@
   colors: (rgb("#29323b"), rgb("#687785"), rgb("#9aa9b7")),
   grid: true, samples: 400, breaks: (),
   implicit: false, equal: true,
-  caption: none, alt: "Function plot",
+  caption: none, alt: "函数图像",
 ) = {
   let fs = if type(functions) == function { (functions,) } else { functions }
   assert(type(fs) == array and fs.len() > 0 and fs.all(f => type(f) == function),

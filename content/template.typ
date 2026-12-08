@@ -46,10 +46,10 @@
 
 #let note(doc) = {
   set document(title: sys.inputs.at("note-title", default: ""), author: "xiaou0")
-  set text(font: (fonts.body, "Source Han Serif"), size: 11pt, fill: slate.ink, lang: "en")
+  set text(font: (fonts.body, "Source Han Serif"), size: 11pt, fill: slate.ink, lang: "zh")
   set par(justify: true, leading: 0.65em, spacing: 0.7em, first-line-indent: 0pt)
-  set heading(numbering: "1.1", supplement: [Section])
-  set math.equation(numbering: none, supplement: [Equation])
+  set heading(numbering: "1.1", supplement: [节])
+  set math.equation(numbering: none, supplement: [方程])
   set math.frac(style: "horizontal")
   set math.lr(size: 1em)
   show math.equation: set text(font: (fonts.math, "Source Han Serif"))
@@ -158,29 +158,29 @@
     #html.elem("div", attrs: (class: "env-body"), if italic { emph(body) } else { body })
   ]),
 )
-#let definition = statement.with("slate-definition", [Definition])
-#let theorem = statement.with("slate-theorem", [Theorem])
-#let corollary = statement.with("slate-theorem", [Corollary])
-#let lemma = statement.with("slate-theorem", [Lemma])
-#let proposition = statement.with("slate-theorem", [Proposition])
-#let remark = statement.with("slate-remark", [Remark], ruled: false)
-#let claim = statement.with("slate-claim", [Claim])
-#let question = statement.with("slate-question", [Question])
-#let answer = statement.with("slate-answer", [Answer])
-#let exercise = statement.with("slate-exercise", [Exercise])
-#let construction = statement.with("slate-construction", [Construction], ruled: false)
-#let example = statement.with("slate-example", [Example], ruled: false)
-#let axiom = statement.with("slate-definition", [Axiom])
+#let definition = statement.with("slate-definition", [定义])
+#let theorem = statement.with("slate-theorem", [定理])
+#let corollary = statement.with("slate-theorem", [推论])
+#let lemma = statement.with("slate-theorem", [引理])
+#let proposition = statement.with("slate-theorem", [命题])
+#let remark = statement.with("slate-remark", [注], ruled: false)
+#let claim = statement.with("slate-claim", [断言])
+#let question = statement.with("slate-question", [问题])
+#let answer = statement.with("slate-answer", [回答])
+#let exercise = statement.with("slate-exercise", [练习])
+#let construction = statement.with("slate-construction", [构造], ruled: false)
+#let example = statement.with("slate-example", [例], ruled: false)
+#let axiom = statement.with("slate-definition", [公理])
 
-#let proof(body, title: [Proof]) = html.elem("div", attrs: (class: "proof"), [
+#let proof(body, title: [证明]) = html.elem("div", attrs: (class: "proof"), [
   #html.elem("span", attrs: (class: "proof-label"), [#title.])
   #body
-  #html.elem("span", attrs: (class: "qed", "aria-label": "End of proof"), [$square$])
+  #html.elem("span", attrs: (class: "qed", "aria-label": "证明结束"), [$square$])
 ])
-#let proofsketch = proof.with(title: [Proof sketch])
+#let proofsketch = proof.with(title: [证明略])
 
 // Native disclosure: closed initially, with keyboard and no-JavaScript support.
-#let fold(body, title: "Show details") = html.elem("details", attrs: (class: "note-fold"), [
+#let fold(body, title: "展开详情") = html.elem("details", attrs: (class: "note-fold"), [
   #html.elem("summary", title)
   #html.elem("div", attrs: (class: "note-fold-body"), body)
 ])
@@ -215,7 +215,7 @@
   html.elem("div", attrs: (
     class: "diagram-scroll",
     role: "region",
-    "aria-label": "Diagram, scroll horizontally",
+    "aria-label": "图表, 可横向滚动",
     tabindex: "0",
   ), html.frame({
     // SVG glyphs are fixed at compile time, so CSS cannot supply their fonts.
@@ -224,7 +224,7 @@
     body
   })),
   kind: "diagram",
-  supplement: [Figure],
+  supplement: [图],
   caption: caption,
 )
 
@@ -232,7 +232,7 @@
 #let diagram-row(body) = html.elem("div", attrs: (
   class: "diagram-row",
   role: "region",
-  "aria-label": "Diagrams, scroll horizontally",
+  "aria-label": "图表, 可横向滚动",
   tabindex: "0",
 ), body)
 
