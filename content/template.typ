@@ -21,7 +21,7 @@
 #let environment-kinds = (
   "slate-definition", "slate-theorem", "slate-remark", "slate-claim",
   "slate-question", "slate-answer", "slate-exercise", "slate-construction",
-  "slate-example",
+  "slate-example", "slate-objective",
 )
 #let chapter-number(n) = numbering("1.1", counter(heading).get().first(), n)
 // Slash syntax stays inline; explicit frac(...) keeps a stacked fraction.
@@ -170,6 +170,7 @@
 #let exercise = statement.with("slate-exercise", [练习])
 #let construction = statement.with("slate-construction", [构造], ruled: false)
 #let example = statement.with("slate-example", [例], ruled: false)
+#let objective = statement.with("slate-objective", [目标])
 #let axiom = statement.with("slate-definition", [公理])
 
 #let proof(body, title: [证明]) = html.elem("div", attrs: (class: "proof"), [

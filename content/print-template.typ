@@ -19,7 +19,7 @@
 #let environment-kinds = (
   "slate-definition", "slate-theorem", "slate-remark", "slate-claim",
   "slate-question", "slate-answer", "slate-exercise", "slate-construction",
-  "slate-example",
+  "slate-example", "slate-objective",
 )
 #let environment-selector = environment-kinds.fold(
   selector(figure.where(kind: "slate-definition")),
@@ -85,6 +85,7 @@
 #let exercise = statement.with("slate-exercise", [练习])
 #let construction = statement.with("slate-construction", [构造], ruled: false)
 #let example = statement.with("slate-example", [例], ruled: false)
+#let objective = statement.with("slate-objective", [目标])
 
 // An optional, unnumbered companion to the requested environments.
 #let proof(body, title: [证明]) = block(above: 0.7em, below: 1.05em, breakable: true)[
