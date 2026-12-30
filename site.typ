@@ -1,5 +1,5 @@
 #let name = "xiaou0 的数学 blog"
-#let intro = "关于几何, 代数与分析的笔记."
+#let intro = "As if summoned from the void"
 #import "config/math.typ" as notation
 #import "config/environments.typ" as env
 #let current-post = state("blog-path", "")
