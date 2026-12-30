@@ -1,0 +1,58 @@
+name: Publish math blog
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: typst-community/setup-typst@v5
+        with:
+          typst-version: "0.15.1"
+      - name: Install Libertinus Math for diagrams
+        run: |
+          mkdir -p "$HOME/.local/share/fonts"
+          curl --fail --location --silent --show-error --retry 3 \
+            https://github.com/alerque/libertinus/releases/download/v7.051/Libertinus-7.051.zip \
+            -o "$RUNNER_TEMP/libertinus.zip"
+          unzip -p "$RUNNER_TEMP/libertinus.zip" '*LibertinusMath-Regular.otf' \
+            > "$HOME/.local/share/fonts/LibertinusMath-Regular.otf"
+          test -s "$HOME/.local/share/fonts/LibertinusMath-Regular.otf"
+      - name: Build static site
+        run: |
+          python3 blog build
+          test -s dist/index.html
+          if ! git diff --quiet -- tags.json; then
+            echo "::warning file=tags.json::请在本地运行 ./blog build 并提交更新后的 tags.json 以保留永久编号。"
+          fi
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
