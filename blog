@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""构建静态博客, 或用 Typst 增量编译并预览."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import webbrowser
+
+
+SCRIPT = Path(__file__).resolve()
+DIST = Path("dist")
+PREVIEW = Path(".preview")
+POSTS = Path("posts")
+TAGS = Path("tags.json")
+
+
+def modified(path):
+    try:
+        return path.stat().st_mtime_ns
+    except FileNotFoundError:
+        return None
+
+
+def write_atomic(path, data):
+    # 读者只会看到完整的清单或刷新信号.
+    temp = path.with_suffix(".tmp")
+    temp.write_bytes(data)
+    temp.replace(path)
+
+
+def update_manifest(path):
+    posts = sorted(str(p) for p in POSTS.glob("*.typ")
+                   if not p.name.startswith(".") and p.is_file())
+    data = json.dumps(posts, ensure_ascii=False).encode()
+    if not path.exists() or path.read_bytes() != data:
+        write_atomic(path, data)
+    return posts
+
+
+def tag_history(value):
+    return [value] if isinstance(value, str) else value
+
+
+def save_tags(directory, work):
+    # 只在整站编译成功后登记. 删除环境时不回收序号.
+    active = json.loads((directory / TAGS).read_bytes())
+    registry = json.loads(TAGS.read_bytes())
+    # 同一序号可在不同类型下出现, 完整编号和历史别名都必须全站唯一.
+    owners = {code: key for key, value in registry.items() for code in tag_history(value)}
+    changed = False
+    for key, tag in active.items():
+        codes = tag_history(registry.get(key, []))
+        if codes and codes[0] == tag:
+            continue
+        if owners.get(tag, key) != key:
+            raise SystemExit("Tag 分配冲突, 请检查 tags.json 后重新构建.")
+        owners[tag] = key
+        history = [old for old in codes if old != tag]
+        registry[key] = [tag, *history] if history else tag
+        changed = True
+    if not changed:
+        return
+    temp = work / TAGS
+    temp.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temp.replace(TAGS)
+
+
+def prune_pages(outputs, directory=DIST):
+    # 保留移除说明页, 清理改名的文章和未发布的预览页.
+    keep = set(map(Path, outputs))
+    for folder in (POSTS, Path("tag")):
+        for page in (directory / folder).glob("*.html"):
+            if page not in keep:
+                page.unlink(missing_ok=True)
+
+
+def edit_options(args):
+    parser = argparse.ArgumentParser(prog="./blog edit", description="保存 Typst 后自动刷新本地预览.")
+    parser.add_argument("post", nargs="?", help="可选文章路径, 例如 posts/example.typ")
+    parser.add_argument("--no-open", action="store_true", help="只打印预览地址, 不打开浏览器")
+    options = parser.parse_args(args)
+    options.page = PREVIEW / "index.html"
+    if options.post:
+        source = Path(options.post)
+        if source.parent == Path("."):
+            source = POSTS / source
+        if not source.suffix:
+            source = source.with_suffix(".typ")
+        if (source.absolute().parent != POSTS.absolute() or source.name.startswith(".")
+                or source.suffix != ".typ" or not source.is_file()):
+            parser.error(f"找不到文章 {options.post}, 请指定 posts/ 下的 .typ 文件.")
+        options.page = PREVIEW / POSTS / source.with_suffix(".html").name
+    PREVIEW.mkdir(exist_ok=True)
+    return options
+
+
+def notify_preview(edit, outputs, stamp):
+    # 文件预览不依赖 HTTP 服务. 只有成功编译后才通知浏览器换页.
+    state = None
+    if outputs is not None:
+        pages = [Path(p).relative_to(PREVIEW).as_posix() for p in outputs
+                 if p.endswith(".html") and Path(p).parent in (PREVIEW, PREVIEW / POSTS)]
+        state = dict(version=str(stamp), pages=pages)
+    write_atomic(PREVIEW / "state.js", f"window.blogPreview({json.dumps(state)});\n".encode())
+    if state and edit.page:
+        url = edit.page.absolute().as_uri()
+        print(f"实时预览 {url}", flush=True)
+        if not edit.no_open:
+            webbrowser.open_new_tab(url)
+        edit.page = None
+
+
+def changed_during_startup(report, start, end):
+    # Typst 首次编译结束后才开始监听, 检查这段时间内的保存和原子替换.
+    for name in report["inputs"]:
+        try:
+            stat = Path(name).stat()
+        except FileNotFoundError:
+            if report["outputs"] is not None:
+                return True
+            continue
+        if any(start <= t <= end for t in (stat.st_mtime_ns, stat.st_ctime_ns)):
+            return True
+    return False
+
+
+def watch(options, manifest, posts_time, edit=None, publish=False):
+    deps = manifest.with_name("deps.json")
+    script_time = modified(SCRIPT)
+    last_report = None
+    start = time.time_ns()
+    directory = PREVIEW if edit else DIST
+    command = ["typst", "watch", *options, "--deps", deps, "site.typ", directory]
+    with subprocess.Popen(command) as proc:
+        try:
+            while proc.poll() is None:
+                time.sleep(0.05)
+                if modified(SCRIPT) not in (None, script_time):
+                    print("构建脚本已更新, 重新加载.", flush=True)
+                    return
+                # 普通保存由 Typst 处理. 目录变化时才检查是否增删, 改名.
+                current = modified(POSTS)
+                if current != posts_time:
+                    posts_time = current
+                    update_manifest(manifest)
+
+                stamp = modified(deps)
+                if stamp is None or stamp == last_report:
+                    continue
+                try:
+                    report = json.loads(deps.read_bytes())
+                except (FileNotFoundError, json.JSONDecodeError):
+                    continue  # Typst 尚未写完依赖清单.
+                if last_report is None and changed_during_startup(report, start, stamp):
+                    print("首次编译期间有文件修改, 重新编译.", flush=True)
+                    return
+                last_report = stamp
+                if report["outputs"] is not None:
+                    # 编辑中的草稿可能每次保存都不一样, 只在发布时登记新编号.
+                    if publish:
+                        save_tags(directory, manifest.parent)
+                    prune_pages(report["outputs"], directory)
+                if edit:
+                    notify_preview(edit, report["outputs"], stamp)
+            raise SystemExit(proc.returncode)
+        finally:
+            proc.terminate()
+
+
+def main():
+    os.chdir(SCRIPT.parent)
+    args = sys.argv[1:] or ["build"]
+    once = args in (["build"], ["build", "--once"])
+    edit = None
+    if args[0] == "edit":
+        edit = edit_options(args[1:])
+        flags = ["--no-serve", "--input", "edit=true"]
+    elif args[0] == "dev":
+        flags = args[1:]
+    elif args == ["watch"] or once:
+        flags = ["--no-serve"]
+    else:
+        raise SystemExit("用法: ./blog build | watch | edit [文章] [--no-open] | dev [--no-serve]")
+
+    with tempfile.TemporaryDirectory(prefix=".build.", dir=".") as folder:
+        work = Path(folder).resolve().relative_to(SCRIPT.parent)
+        manifest = work / "posts.json"
+        posts_time = modified(POSTS)
+        posts = update_manifest(manifest)
+        options = ["--features", "html,bundle", "--format", "bundle", "--input", f"manifest={manifest}"]
+        if once:
+            output = work / "site"
+            subprocess.run(["typst", "compile", *options, "site.typ", output], check=True)
+            save_tags(output, work)
+            shutil.copytree(output, DIST, dirs_exist_ok=True)
+            prune_pages(DIST / p.relative_to(output) for p in output.rglob("*.html"))
+            print(f"已生成 dist/index.html ({len(posts)} 篇)")
+            return
+        watch([*flags, *options], manifest, posts_time, edit, publish=args == ["watch"])
+
+    # 只有启动时漏掉保存或构建脚本变化才重启, 先销毁旧进程和临时目录.
+    if edit and edit.page is None:
+        args = ["edit", "--no-open"]
+    os.execv(sys.executable, [sys.executable, str(SCRIPT), *args])
+
+
+if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("已停止监听.")
+    except subprocess.CalledProcessError as error:
+        sys.exit(error.returncode)
+    except FileNotFoundError as error:
+        sys.exit(f"无法读取或运行 {error.filename}.")
