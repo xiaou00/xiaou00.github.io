@@ -328,6 +328,10 @@ $ Fun((Delta^opp)^2, Ani) simeq Fun(Delta^opp, Fun(Delta^opp, Ani)) $
   由 Segal 映射 $seg_(X_(-,1))^2 : X_(2,1) -->^~ X_(1,1) times_(X_(0,1)) X_(1,1)$ 给出.
 ]
 
+#remark[
+  方便起见, 将竖直复合记作 $dot$, 将水平复合记作 $*$.
+]
+
 #definition(title:[Whiskering])[
   给定 $alpha : f => f'$, 以及
   #align(center, diagram(spacing: 32pt, {

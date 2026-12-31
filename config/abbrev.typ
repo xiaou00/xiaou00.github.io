@@ -265,6 +265,7 @@
 #let Gest = $sans("Gest")$
 #let Seg = $sans("Seg")$
 #let CSS = $sans("CSS")$
+#let Adj = $sans("Adj")$ 
 
 #let seg = math.op("seg")
 
