@@ -46,6 +46,15 @@
   show math.accent.where(accent: "\u{302}"): set math.accent(size: 100% + 0.3em)
   show math.equation: set text(font: ("Libertinus Math", "New Computer Modern Math", "Source Han Serif"))
 
+  // Typst 导出 MathML 时会忽略数学下划线. 让横线随内容伸缩, 上下标留在外面.
+  show math.underline: it => context {
+    if target() != "html" { return it }
+    html.elem("munder", attrs: (accentunder: "true"), {
+      html.elem("mrow", it.body)
+      math.stretch(math.class("unary", sym.underscore))
+    })
+  }
+
   // HTML 导出只为固定大小设置 minsize, 浏览器仍会拉长括号.
   // 直接输出内部符号, 让 MathML 禁用伸缩. 显式 lr 和图中的原生排版照常保留.
   show math.lr: it => context {

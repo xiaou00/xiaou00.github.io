@@ -70,6 +70,18 @@ $ plus.o.big_i X_i times.o.big_j Y_j $""")
         self.assertIn("⨁", page)
         self.assertIn("⨂", page)
 
+    def test_math_underline(self):
+        self.post("underline", """$ A^or simeq underline(Ext)^1 (A, GG_m) $
+
+行内 $underline(Hom)_C$ 和 $Ext^1$.""")
+        self.build()
+        page = self.read("dist/posts/underline.html")
+        self.assertEqual(page.count('<munder accentunder="true">'), 2)
+        self.assertRegex(page, r'<msup><mrow><munder accentunder="true"><mrow><mtext>Ext</mtext></mrow>'
+                               r'<mo [^>]*stretchy="true"[^>]*>_</mo></munder></mrow><mn>1</mn></msup>')
+        self.assertIn('<msub><mrow><munder accentunder="true"><mrow><mtext>Hom</mtext>', page)
+        self.assertIn('<msup><mtext>Ext</mtext><mn>1</mn></msup>', page)
+
     def test_tables(self):
         self.post("tables", """#table(columns: 2, [a], [b])
 
@@ -169,7 +181,7 @@ $ plus.o.big_i X_i times.o.big_j Y_j $""")
         self.build()
         page = self.read("dist/posts/second.html")
         self.assertIn('href="first.html#tag-T001">伴随定理 T001</a>', page)
-        self.assertIn('<mrow style="text-decoration: underline">', page)
+        self.assertIn('<munder accentunder="true"><mrow><mtext>Hom</mtext>', page)
         subprocess.run(["typst", "compile", "--root", ".", "posts/second.typ", "second.pdf"],
                        cwd=self.root, check=True, timeout=30)
 

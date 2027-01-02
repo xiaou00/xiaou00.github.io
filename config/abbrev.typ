@@ -82,12 +82,8 @@
 #let trunr(args) = $tau_(>= args)$
 
 #let Hom = "Hom"
-// MathML 导出会忽略数学下划线, 网页中的内部 Hom 用 CSS 标出.
-#let iHom = context if target() == "html" {
-  html.elem("mrow", attrs: (style: "text-decoration: underline"), Hom)
-} else {
-  math.underline(Hom)
-}
+// 保留 context, 使引用 iHom 的无标签条目沿用原编号.
+#let iHom = context math.underline(Hom)
 #let Nat = "Nat"
 #let Mater = "Mat"
 #let SqExt = $"SqExt"$
